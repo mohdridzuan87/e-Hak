@@ -15,14 +15,7 @@
     "AFFIN BANK", "AFFIN ISLAMIC BANK", "ALLIANCE BANK", "ALLIANCE ISLAMIC BANK", "BSN", "UOB", "OCBC BANK", "OCBC AL-AMIN BANK", "HSBC",
     "HSBC AMANAH MALAYSIA", "STANDARD CHARTERED", "STANDARD CHARTERED SAADIQ", "AGROBANK", "MBSB BANK", "AL RAJHI BANKING & INVESTMENT CORPORATION (MALAYSIA)",
     "KUWAIT FINANCE HOUSE (MALAYSIA)", "TOYOTA CAPITAL MALAYSIA"];
-  /* Bank pick-list is editable: the user's own list is kept on this device; none saved = defaults */
-  var BANK_STORE = "ehak.banks.v1";
-  function readStore(key) { try { var v = JSON.parse(localStorage.getItem(key)); if (Array.isArray(v) && v.length) return v; } catch (e) { /* ignore */ } return null; }
-  function setStore(key, val) {
-    try { if (val) localStorage.setItem(key, JSON.stringify(val)); else localStorage.removeItem(key); return true; }
-    catch (e) { toast("Could not save - phone storage is full."); return false; }
-  }
-  function getBanks() { return readStore(BANK_STORE) || DEFAULT_BANKS.slice(); }
+  function getBanks() { return DEFAULT_BANKS.slice(); }
   function getGroups() { return ((window.TOYOTA_MODELS || {}).groups || []).slice(); }
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -108,24 +101,7 @@
     });
     var combo = el("label", { class: "f" }, [el("span", { text: f.label }),
       el("div", { class: "combo" }, [input, el("span", { class: "combo-btn", "aria-hidden": "true", text: "▾" }), sel]), dl]);
-    if (isModel) return combo;                         /* model: type it or pick it, no list editor */
-    /* bank: "Edit bank list" panel under the field; the list is the user's own, saved on this device */
-    var ta = el("textarea", { rows: "8", "aria-label": "Edit bank list" });
-    var save = el("button", { type: "button", class: "small", text: "Save list" });
-    var reset = el("button", { type: "button", class: "small danger", text: "Reset to default" });
-    var panel = el("details", { class: "banks-edit" }, [el("summary", { text: "Edit bank list" }),
-      el("p", { class: "hint", text: "One bank per line. Saved on this device only." }), ta, el("div", { class: "acts" }, [save, reset])]);
-    panel.addEventListener("toggle", function () { if (panel.open) ta.value = getBanks().join("\n"); });
-    save.addEventListener("click", function () {
-      var seen = {}, list = ta.value.split(/\r?\n/).map(function (x) { return x.trim().toUpperCase(); })
-        .filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; });
-      if (!list.length) { toast("Add at least one bank, or tap Reset to default."); return; }
-      if (setStore(BANK_STORE, list)) { applyList(); ta.value = list.join("\n"); toast("Bank list saved"); }
-    });
-    reset.addEventListener("click", function () {
-      if (setStore(BANK_STORE, null)) { applyList(); ta.value = getBanks().join("\n"); toast("Bank list reset"); }
-    });
-    return el("div", {}, [combo, panel]);
+    return combo;
   }
   function fieldEl(f) {
     if (f.combo) return comboEl(f);
