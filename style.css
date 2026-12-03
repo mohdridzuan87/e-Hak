@@ -103,6 +103,7 @@ details.sec[open] > summary { border-bottom: 1px solid var(--line); }
 
 .money .lbl .note { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
 .f input::placeholder, .money input::placeholder { color: #b5b5ba; }
+.f textarea::placeholder { color: #b5b5ba; font-weight: 400; }
 /* long pre-filled branch name: fit on one line on small phones */
 .f input[data-k="branch"] { padding-left: 8px; padding-right: 8px; letter-spacing: -0.025em; }
 /* Car Model: editable text + ▾ picker (native select laid over the button) */
@@ -126,6 +127,9 @@ details.sec[open] > summary { border-bottom: 1px solid var(--line); }
 .editbar .btns { display: flex; gap: 8px; }
 .wa { background: #25d366; color: #063d1c; }
 .wa:active { background: #1ebe5a; }
+/* Send to WhatsApp: icon + small text so it fits next to the PDF button on a phone */
+.wa { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; padding: 12px 14px; white-space: nowrap; }
+.wa .wa-ic { width: 20px; height: 20px; flex: none; }
 .primary[disabled] { opacity: .6; }
 .order .amt { font-size: 14px; }
 .order .amt.ok { color: #1a7f37; }
