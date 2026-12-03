@@ -297,7 +297,7 @@
       var lw = txt("Confirmed by :", L, 1337);
       var sx = L * u + lw + 3;                                  /* mm, just after the label */
       if (SIG) {
-        var ssz = BODY, smax = 1100 * u - sx;                  /* same size as the "Confirmed by :" label; only shrinks if the name is too long */
+        var ssz = BODY * 1.3, smax = 1100 * u - sx;            /* label size +30% (Moon Dance has a low x-height); only shrinks if the name is too long */
         doc.setFont("Signature", "normal"); doc.setFontSize(ssz);
         while (ssz > 5 && doc.getTextWidth(cname) > smax) { ssz -= 0.25; doc.setFontSize(ssz); }
         doc.text(cname, sx, 1337 * u, { baseline: "middle" });
