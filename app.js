@@ -15,7 +15,7 @@
     "AFFIN BANK", "AFFIN ISLAMIC BANK", "ALLIANCE BANK", "ALLIANCE ISLAMIC BANK", "BSN", "UOB", "OCBC BANK", "OCBC AL-AMIN BANK", "HSBC",
     "HSBC AMANAH MALAYSIA", "STANDARD CHARTERED", "STANDARD CHARTERED SAADIQ", "AGROBANK", "MBSB BANK", "AL RAJHI BANKING & INVESTMENT CORPORATION (MALAYSIA)",
     "KUWAIT FINANCE HOUSE (MALAYSIA)", "TOYOTA CAPITAL MALAYSIA"];
-  function getBanks() { return DEFAULT_BANKS.slice(); }
+  function getBanks() { return DEFAULT_BANKS.slice().sort(function (a, b) { return a.localeCompare(b, "en", { sensitivity: "base" }); }); }
   function getGroups() { return ((window.TOYOTA_MODELS || {}).groups || []).slice(); }
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
