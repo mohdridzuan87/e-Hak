@@ -1,6 +1,6 @@
 {
-  "name": "e-Hak - JPJ e-Hakmilik Application Form",
-  "short_name": "e-Hak",
+  "name": "e-Hak Letter",
+  "short_name": "e-Hak Letter",
   "description": "Application Form for JPJ e-Hakmilik. Fill in, export A4 PDF, share to WhatsApp.",
   "start_url": "./index.html",
   "scope": "./",

@@ -1,4 +1,4 @@
-# e-Hak
+# e-Hak Letter
 
 Phone app (PWA) for the **Application Form for JPJ e-Hakmilik** letter to the bank.
 Fill in the hirer, LOU and vehicle details, then export an A4 PDF or send it straight to WhatsApp.
