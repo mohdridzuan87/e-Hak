@@ -51,7 +51,8 @@
   var SECTIONS = [
     { title: "1. Letter", open: true, fields: [
       { key: "date", label: "Date of letter", type: "date" },
-      { key: "bank", label: "To (Bank)", ph: "Type or tap ▾ to pick a bank", combo: "bank", caps: true }] },
+      { key: "bank", label: "To (Bank)", ph: "Type or tap ▾ to pick a bank", combo: "bank", caps: true },
+      { key: "bankaddr", label: "Bank address (one line per row, max 5)", ph: "Level 3, Menara Contoh,\nJalan Sultan Ismail,\n50250 Kuala Lumpur.", textarea: true }] },
     { title: "2. Hirer & LOU", open: true, fields: [
       { key: "hirer", label: "Name of Hirer", ph: "AHMAD BIN ALI", caps: true },
       { key: "nirc", label: "NIRC / Passport / Company / BR No.", ph: "910806-07-5371", nirc: true },
@@ -256,6 +257,8 @@
 
     txt("Date", L, 118); txt(":", 243, 118); txt(fmtDate(d.date), VX, 118);
     txt("To", L, 172); txt(":", 243, 172); txt(String(d.bank || ""), VX + 3, 172, { bold: true, maxW: 700 });
+    String(d.bankaddr || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 5)
+      .forEach(function (s, i) { txt(s, VX + 3, 172 + LH * (i + 1), { maxW: 700 }); });
     txt("From", L, 334); txt(":", 243, 334);
     txt(String(d.co || ""), VX, 334, { bold: true, maxW: 760 });
     var lines = String(d.addr || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 6);
@@ -297,7 +300,7 @@
       var lw = txt("Confirmed by :", L, 1337);
       var sx = L * u + lw + 3;                                  /* mm, just after the label */
       if (SIG) {
-        var ssz = BODY * 1.56, smax = 1100 * u - sx;           /* label size +56% = 14 pt (Moon Dance has a low x-height); only shrinks if the name is too long */
+        var ssz = BODY * 2.03, smax = 1100 * u - sx;           /* about 18 pt (Moon Dance has a low x-height); only shrinks if the name is too long */
         doc.setFont("Signature", "normal"); doc.setFontSize(ssz);
         while (ssz > 5 && doc.getTextWidth(cname) > smax) { ssz -= 0.25; doc.setFontSize(ssz); }
         doc.text(cname, sx, 1337 * u, { baseline: "middle" });
