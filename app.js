@@ -67,7 +67,9 @@
     { title: "4. From (Dealer)", open: false, fields: [
       { key: "co", label: "Company", caps: true },
       { key: "addr", label: "Address (one line per row, max 6)", textarea: true },
-      { key: "fax", label: "Fax", ph: "03-3122 0582" }] }
+      { key: "fax", label: "Fax", ph: "03-3122 0582" }] },
+    { title: "5. Confirmed By", open: true, fields: [
+      { key: "confirm", label: "Confirmed by (type your name, printed as a signature)", ph: "Type your name", sig: true }] }
   ];
 
   function el(tag, attrs, kids) {
@@ -118,6 +120,7 @@
       if (f.max) input.setAttribute("maxlength", String(f.max));
       if (f.nirc) { input.setAttribute("autocapitalize", "characters"); input.setAttribute("data-nirc", "1"); }
       if (f.nospace) input.setAttribute("data-nospace", "1");
+      if (f.sig) { input.className = "sig-input"; input.setAttribute("autocapitalize", "words"); input.setAttribute("autocomplete", "name"); input.setAttribute("maxlength", "40"); }
     }
     return el("label", { class: "f" }, [el("span", { text: f.label }), input]);
   }
@@ -219,6 +222,7 @@
     var last = forms[0] && forms[0].data;
     var o = { id: uid(), updated: Date.now(), data: {
       date: todayISO(), bank: (last && last.bank) || "BANK RAKYAT", year: String(new Date().getFullYear()),
+      confirm: (last && last.confirm) || "",
       co: (last && last.co) || DEALER.co, addr: (last && last.addr) || DEALER.addr, fax: (last && last.fax) || DEALER.fax } };
     forms.unshift(o); saveAll(forms); openForm(o.id);
   }
@@ -232,6 +236,10 @@
         doc.addFileToVFS("Inter-" + s[0] + ".ttf", window.INTER_PDF[s[0]]); doc.addFont("Inter-" + s[0] + ".ttf", "Inter", s[1]);
       });
       F = "Inter";
+    }
+    var SIG = false;
+    if (window.SIGNATURE_PDF) {
+      try { doc.addFileToVFS("MrsSaintDelafield.ttf", window.SIGNATURE_PDF); doc.addFont("MrsSaintDelafield.ttf", "Signature", "normal"); SIG = true; } catch (e) { SIG = false; }
     }
     var u = 210 / 1240;                               /* 1u = 1px of the original 1240px wide letter */
     var BODY = 9, INK = 20;
@@ -283,7 +291,20 @@
     });
 
     txt("Thank you.", L, 1283);
-    txt("Confirmed by : -", L, 1337);
+    var cname = String(d.confirm || "").replace(/\s+/g, " ").trim();
+    if (!cname) txt("Confirmed by : -", L, 1337);
+    else {
+      var lw = txt("Confirmed by :", L, 1337);
+      var sx = L * u + lw + 3;                                  /* mm, just after the label */
+      if (SIG) {
+        var ssz = 30, smax = 1100 * u - sx;                    /* shrink long names to stay inside the page margin */
+        doc.setFont("Signature", "normal"); doc.setFontSize(ssz);
+        while (ssz > 12 && doc.getTextWidth(cname) > smax) { ssz -= 0.5; doc.setFontSize(ssz); }
+        doc.text(cname, sx, 1337 * u + 1.2, { baseline: "middle" });
+      } else {
+        txt(cname, (sx / u), 1337, { italic: true, bold: true, maxW: 700 });
+      }
+    }
     txt(String(d.co || ""), L, 1444, { bold: true, maxW: 900 });
     txt("Dealer's stamp & Signature", L, 1472);
     return doc;

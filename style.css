@@ -130,4 +130,7 @@ details.sec[open] > summary { border-bottom: 1px solid var(--line); }
 .order .amt { font-size: 14px; }
 .order .amt.ok { color: #1a7f37; }
 .f input.caps::placeholder { text-transform: none; }
+/* Confirmed By: typed name shown in a signature font (Mrs Saint Delafield, SIL OFL) */
+.f input.sig-input { font-family: "Mrs Saint Delafield", cursive; font-size: 40px; font-weight: 400; line-height: 1.2; padding-top: 4px; padding-bottom: 0; min-height: 62px; color: #14213d; letter-spacing: 0; }
+.f input.sig-input::placeholder { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif; font-size: 16px; }
 .f input[data-k="lou"] { font-size: 14.5px; letter-spacing: -0.02em; }
