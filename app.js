@@ -285,11 +285,11 @@
       var mid = (ys[i] + ys[i + 1]) / 2;
       txt(lb, 107, mid);
       if (i === 4) {
-        txt(String(d.model || ""), cx, 976, { align: "center", size: 9.5, maxW: cw });
-        txt("YEAR MAKE " + String(d.year || "").trim(), cx, 1012, { align: "center", size: 9, maxW: cw });
+        txt(String(d.model || ""), cx, 976, { align: "center", bold: true, size: 9.5, maxW: cw });
+        txt("YEAR MAKE " + String(d.year || "").trim(), cx, 1012, { align: "center", bold: true, size: 9.5, maxW: cw });
       } else {
-        var big = i === 5 || i === 6;
-        txt(String(vals[i] || ""), cx, mid, { align: "center", bold: big, size: big ? 9.5 : 8.8, maxW: cw });
+        /* every filled-in value in the table is bold, like Chassis / Engine */
+        txt(String(vals[i] || ""), cx, mid, { align: "center", bold: true, size: 9.5, maxW: cw });
       }
     });
 
