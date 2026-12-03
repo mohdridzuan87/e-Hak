@@ -4,7 +4,7 @@ Phone app (PWA) for the **Application Form for JPJ e-Hakmilik** letter to the ba
 Fill in the hirer, LOU and vehicle details, then export an A4 PDF or send it straight to WhatsApp.
 
 - Saved list of letters, with Copy and Delete (data stays on the device).
-- Date pickers, editable bank and model pick-lists ("Edit bank list" / "Edit model list" under each field, saved on the device), NIRC and chassis/engine auto-format.
+- Date pickers, bank and model pick-lists (type any value manually, or pick one; "Edit bank list" under the bank field changes the bank list, saved on the device), NIRC and chassis/engine auto-format.
 - Letter has no logo. Date of LOU prints as e.g. "3 December 2026".
 - **PDF** – A4, one page, laid out like the original letter.
 - **WhatsApp** – on phones shares the PDF file through the share sheet; on desktop downloads the PDF and opens WhatsApp.
