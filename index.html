@@ -90,6 +90,9 @@
   .page [contenteditable]:focus { background: rgba(250, 204, 21, .35); box-shadow: 0 0 0 1px #eab308; }
   .m1 [contenteditable]:hover { background: rgba(250, 204, 21, .35); }
 
+  .capturing [data-ph]:empty::before { content: "\00a0"; }
+  .capturing [contenteditable]:hover, .capturing [contenteditable]:focus { background: none; box-shadow: none; }
+
   /* ---------- toast ---------- */
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
@@ -265,33 +268,55 @@
     });
   }
 
-  document.getElementById("btnWa").onclick = async function () {
-    var btn = this, text = summary();
-    function openWa() { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); }
+  /* Render the letter to a one-page A4 PDF (Blob) */
+  async function makePdf() {
+    if (!window.html2canvas) await loadScript("vendor/html2canvas.min.js");
+    if (!window.jspdf) await loadScript("vendor/jspdf.umd.min.js");
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    page.classList.add("capturing");
+    scaler.style.transform = "none";
+    var canvas;
+    try {
+      canvas = await window.html2canvas(page, { scale: 3, backgroundColor: "#ffffff", useCORS: true, scrollX: 0, scrollY: 0 });
+    } finally {
+      page.classList.remove("capturing"); fit();
+    }
+    var pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+    return pdf.output("blob");
+  }
 
-    // Best case (phones): share the letter as an image so it appears in WhatsApp's share sheet.
-    if (navigator.canShare && navigator.share) {
-      btn.disabled = true; var old = btn.innerHTML; btn.innerHTML = "⏳ Preparing…";
-      try {
-        if (!window.html2canvas) await loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
-        scaler.style.transform = "none";
-        var canvas = await window.html2canvas(page, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
-        fit();
-        var blob = await new Promise(function (r) { canvas.toBlob(r, "image/png"); });
-        var file = new File([blob], "e-Hakmilik-" + v("chassis") + ".png", { type: "image/png" });
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], text: text });
-          btn.disabled = false; btn.innerHTML = old; return;
-        }
-      } catch (e) {
-        fit();
-        if (e && e.name === "AbortError") { btn.disabled = false; btn.innerHTML = old; return; }
+  function fileName() {
+    var n = (v("hirer") || v("chassis") || v("date") || "form").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return "e-Hakmilik-" + n + ".pdf";
+  }
+
+  document.getElementById("btnWa").onclick = async function () {
+    var btn = this, old = btn.innerHTML, text = summary();
+    btn.disabled = true; btn.innerHTML = "⏳ Making PDF…";
+    try {
+      var blob = await makePdf();
+      var file = new File([blob], fileName(), { type: "application/pdf" });
+
+      // Phones / tablets: open the share sheet with the PDF attached – pick WhatsApp.
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "Application Form for JPJ e-Hakmilik", text: text });
+        return;
       }
+
+      // Desktop: download the PDF, then open WhatsApp so it can be attached to the chat.
+      var url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+      toast("PDF downloaded. In WhatsApp, tap 📎 and attach " + file.name);
+    } catch (e) {
+      if (e && e.name === "AbortError") return;           // user closed the share sheet
+      toast("Could not make the PDF. Use Print / Save PDF instead.");
+      console.error(e);
+    } finally {
       btn.disabled = false; btn.innerHTML = old;
     }
-    // Fallback (desktop): open WhatsApp with the details as text.
-    openWa();
-    toast("Opening WhatsApp with the details. Use Print / Save PDF to attach the letter itself.");
   };
 })();
 </script>
