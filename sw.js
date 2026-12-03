@@ -1,6 +1,6 @@
 /* Offline cache for e-Hak. Bump VERSION when files change. */
-var VERSION = "ehak-v3";
-var FILES = ["./", "index.html", "style.css", "app.js", "models.js", "logo.js", "vendor/jspdf.umd.min.js", "vendor/inter-pdf.js", "vendor/inter-var-latin.woff2",
+var VERSION = "ehak-v4";
+var FILES = ["./", "index.html", "style.css", "app.js", "models.js","vendor/jspdf.umd.min.js", "vendor/inter-pdf.js", "vendor/inter-var-latin.woff2",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 
 self.addEventListener("install", function (e) {

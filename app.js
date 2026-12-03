@@ -10,8 +10,32 @@
     addr: "Lot 7159, 8, Jln Klang Banting,\nTaman Perwira,\n42500 Telok Panglima Garang,\nSelangor.",
     fax: "03-3122 0582"
   };
-  var BANKS = ["BANK RAKYAT", "PUBLIC BANK", "MAYBANK", "CIMB BANK", "RHB BANK", "HONG LEONG BANK", "AMBANK", "BANK ISLAM", "BANK MUAMALAT",
-    "AFFIN BANK", "ALLIANCE BANK", "BSN", "UOB", "OCBC BANK", "HSBC", "STANDARD CHARTERED", "AGROBANK", "MBSB BANK", "TOYOTA CAPITAL MALAYSIA"];
+  var DEFAULT_BANKS = ["BANK RAKYAT", "PUBLIC BANK", "PUBLIC ISLAMIC BANK", "MAYBANK", "MAYBANK ISLAMIC", "CIMB BANK", "CIMB ISLAMIC BANK",
+    "RHB BANK", "RHB ISLAMIC BANK", "HONG LEONG BANK", "HONG LEONG ISLAMIC BANK", "AMBANK", "AMBANK ISLAMIC", "BANK ISLAM", "BANK MUAMALAT",
+    "AFFIN BANK", "AFFIN ISLAMIC BANK", "ALLIANCE BANK", "ALLIANCE ISLAMIC BANK", "BSN", "UOB", "OCBC BANK", "OCBC AL-AMIN BANK", "HSBC",
+    "HSBC AMANAH MALAYSIA", "STANDARD CHARTERED", "STANDARD CHARTERED SAADIQ", "AGROBANK", "MBSB BANK", "AL RAJHI BANKING & INVESTMENT CORPORATION (MALAYSIA)",
+    "KUWAIT FINANCE HOUSE (MALAYSIA)", "TOYOTA CAPITAL MALAYSIA"];
+  /* Pick-lists for bank and model are editable: the user's own list is kept on this device; none saved = defaults */
+  var BANK_STORE = "ehak.banks.v1", MODEL_STORE = "ehak.models.v1";
+  function readStore(key) { try { var v = JSON.parse(localStorage.getItem(key)); if (Array.isArray(v) && v.length) return v; } catch (e) { /* ignore */ } return null; }
+  function setStore(key, val) {
+    try { if (val) localStorage.setItem(key, JSON.stringify(val)); else localStorage.removeItem(key); return true; }
+    catch (e) { toast("Could not save - phone storage is full."); return false; }
+  }
+  function getBanks() { return readStore(BANK_STORE) || DEFAULT_BANKS.slice(); }
+  function getGroups() { return readStore(MODEL_STORE) || ((window.TOYOTA_MODELS || {}).groups || []).slice(); }
+  /* model list as text: a "# Model" line starts a group, other lines are its variants */
+  function groupsToText(gs) { return gs.map(function (g) { return "# " + g.model + "\n" + g.variants.join("\n"); }).join("\n\n"); }
+  function textToGroups(t) {
+    var gs = [], cur = null;
+    t.split(/\r?\n/).forEach(function (ln) {
+      ln = ln.trim(); if (!ln) return;
+      if (ln.charAt(0) === "#") { cur = { model: ln.replace(/^#+\s*/, "") || "Other", variants: [] }; gs.push(cur); return; }
+      if (!cur) { cur = { model: "Other", variants: [] }; gs.push(cur); }
+      if (cur.variants.indexOf(ln) < 0) cur.variants.push(ln);
+    });
+    return gs.filter(function (g) { return g.variants.length; });
+  }
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   function todayISO() {
@@ -22,6 +46,13 @@
   function fmtDate(iso, long) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); if (!m) return "";
     return parseInt(m[3], 10) + "-" + MONTHS[parseInt(m[2], 10) - 1] + "-" + (long ? m[1] : m[1].slice(2));
+  }
+
+  var LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  /* "2026-12-03" -> "3 December 2026" */
+  function fmtLongDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); if (!m) return "";
+    return parseInt(m[3], 10) + " " + LONG_MONTHS[parseInt(m[2], 10) - 1] + " " + m[1];
   }
 
   /* ---------- storage ---------- */
@@ -55,8 +86,7 @@
     { title: "4. From (Dealer)", open: false, fields: [
       { key: "co", label: "Company", caps: true },
       { key: "addr", label: "Address (one line per row, max 6)", textarea: true },
-      { key: "fax", label: "Fax", ph: "03-3122 0582" },
-      { key: "logo", label: "Letterhead logo", choices: [["toyota", "Toyota emblem"], ["none", "No logo"]] }] }
+      { key: "fax", label: "Fax", ph: "03-3122 0582" }] }
   ];
 
   function el(tag, attrs, kids) {
@@ -66,22 +96,58 @@
     return e;
   }
   function comboEl(f) {
-    var M = window.TOYOTA_MODELS || { groups: [] };
-    var isModel = f.combo === "model";
+    var isModel = f.combo === "model", noun = isModel ? "model" : "bank";
     var input = el("input", { "data-k": f.key, type: "text", placeholder: f.ph || "", list: "dl_" + f.key, autocomplete: "off" });
     if (f.caps) { input.setAttribute("autocapitalize", "characters"); input.className = "caps"; }
-    var sel = el("select", { class: "combo-pick", "aria-label": isModel ? "Pick a model" : "Pick a bank" },
-      [el("option", { value: "", text: isModel ? "Pick a Toyota model" : "Pick a bank" })].concat(isModel
-        ? M.groups.map(function (g) { return el("optgroup", { label: g.model }, g.variants.map(function (v) { return el("option", { value: v, text: v }); })); })
-        : BANKS.map(function (b) { return el("option", { value: b, text: b }); })));
+    var sel = el("select", { class: "combo-pick", "aria-label": "Pick a " + noun });
+    var dl = el("datalist", { id: "dl_" + f.key });
+    function applyList() {
+      sel.textContent = ""; dl.textContent = "";
+      sel.appendChild(el("option", { value: "", text: isModel ? "Pick a Toyota model" : "Pick a bank" }));
+      if (isModel) {
+        getGroups().forEach(function (g) {
+          sel.appendChild(el("optgroup", { label: g.model }, g.variants.map(function (v) { dl.appendChild(el("option", { value: v })); return el("option", { value: v, text: v }); })));
+        });
+      } else {
+        getBanks().forEach(function (b) { sel.appendChild(el("option", { value: b, text: b })); dl.appendChild(el("option", { value: b })); });
+      }
+      syncCombos();
+    }
+    applyList();
     sel.addEventListener("change", function () {
       if (!sel.value) return;
       input.value = sel.value; input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    var opts = isModel ? [].concat.apply([], M.groups.map(function (g) { return g.variants; })) : BANKS;
-    var dl = el("datalist", { id: "dl_" + f.key }, opts.map(function (v) { return el("option", { value: v }); }));
-    return el("label", { class: "f" }, [el("span", { text: f.label }),
+    var combo = el("label", { class: "f" }, [el("span", { text: f.label }),
       el("div", { class: "combo" }, [input, el("span", { class: "combo-btn", "aria-hidden": "true", text: "▾" }), sel]), dl]);
+    /* "Edit list" panel under the field: the list is the user's own, saved on this device */
+    var ta = el("textarea", { rows: isModel ? "12" : "8", "aria-label": "Edit " + noun + " list" });
+    var save = el("button", { type: "button", class: "small", text: "Save list" });
+    var reset = el("button", { type: "button", class: "small danger", text: "Reset to default" });
+    var hint = isModel ? "Start each model with # (e.g. # Vios), then one variant per line. Saved on this device only."
+      : "One bank per line. Saved on this device only.";
+    var panel = el("details", { class: "banks-edit" }, [el("summary", { text: "Edit " + noun + " list" }),
+      el("p", { class: "hint", text: hint }), ta, el("div", { class: "acts" }, [save, reset])]);
+    function listText() { return isModel ? groupsToText(getGroups()) : getBanks().join("\n"); }
+    panel.addEventListener("toggle", function () { if (panel.open) ta.value = listText(); });
+    save.addEventListener("click", function () {
+      var ok;
+      if (isModel) {
+        var gs = textToGroups(ta.value);
+        if (!gs.length) { toast("Add at least one model, or tap Reset to default."); return; }
+        ok = setStore(MODEL_STORE, gs);
+      } else {
+        var seen = {}, list = ta.value.split(/\r?\n/).map(function (x) { return x.trim().toUpperCase(); })
+          .filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; });
+        if (!list.length) { toast("Add at least one bank, or tap Reset to default."); return; }
+        ok = setStore(BANK_STORE, list);
+      }
+      if (ok) { applyList(); ta.value = listText(); toast((isModel ? "Model" : "Bank") + " list saved"); }
+    });
+    reset.addEventListener("click", function () {
+      if (setStore(isModel ? MODEL_STORE : BANK_STORE, null)) { applyList(); ta.value = listText(); toast("List reset"); }
+    });
+    return el("div", {}, [combo, panel]);
   }
   function fieldEl(f) {
     if (f.combo) return comboEl(f);
@@ -199,7 +265,7 @@
     var last = forms[0] && forms[0].data;
     var o = { id: uid(), updated: Date.now(), data: {
       date: todayISO(), bank: (last && last.bank) || "BANK RAKYAT", year: String(new Date().getFullYear()),
-      logo: (last && last.logo) || "toyota", co: (last && last.co) || DEALER.co, addr: (last && last.addr) || DEALER.addr, fax: (last && last.fax) || DEALER.fax } };
+      co: (last && last.co) || DEALER.co, addr: (last && last.addr) || DEALER.addr, fax: (last && last.fax) || DEALER.fax } };
     forms.unshift(o); saveAll(forms); openForm(o.id);
   }
 
@@ -226,9 +292,6 @@
     }
     var L = 107, VX = 294, LH = 26.7;
 
-    var LG = window.TOYOTA_LOGO;                       /* letterhead logo, top left above the date */
-    if (LG && d.logo !== "none") doc.addImage(LG.src, "PNG", L * u, 24 * u, 110 * u, 110 * u * LG.h / LG.w, undefined, "FAST");
-
     txt("Date", L, 118); txt(":", 243, 118); txt(fmtDate(d.date), VX, 118);
     txt("To", L, 172); txt(":", 243, 172); txt(String(d.bank || ""), VX + 3, 172, { bold: true, maxW: 700 });
     txt("From", L, 334); txt(":", 243, 334);
@@ -246,7 +309,7 @@
     /* table */
     var X0 = 103, XM = 562, X1 = 1102, ys = [752, 806, 847, 900, 955, 1027, 1081, 1136, 1190, 1244];
     var labels = ["LOU Reference No.", "Date of LOU", "Name of Hirer", "NIRC/Passport/Company/BR No.", "Vehicle Make/Model", "Chassis No.", "Engine No.", "Registration No.", "Bank Ownership Claim No."];
-    var vals = [d.lou, fmtDate(d.loud, true), d.hirer, d.nirc, null, d.chassis, d.engine, d.reg, d.claim];
+    var vals = [d.lou, fmtLongDate(d.loud), d.hirer, d.nirc, null, d.chassis, d.engine, d.reg, d.claim];
     var cx = (XM + X1) / 2, cw = X1 - XM - 30;
     doc.setFillColor(230, 230, 230); doc.rect(565 * u, 955 * u, (1100 - 565) * u, (998 - 955) * u, "F");
     doc.setDrawColor(17); doc.setLineWidth(2 * u);
