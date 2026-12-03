@@ -1,0 +1,16 @@
+{
+  "name": "e-Hak - JPJ e-Hakmilik Application Form",
+  "short_name": "e-Hak",
+  "description": "Application Form for JPJ e-Hakmilik. Fill in, export A4 PDF, share to WhatsApp.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f3f5",
+  "theme_color": "#C8102E",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

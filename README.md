@@ -1,13 +1,13 @@
 # e-Hak
 
-Application Form for **JPJ e-Hakmilik** – a dealer letter to the bank, prefilled and editable in the browser.
+Phone app (PWA) for the **Application Form for JPJ e-Hakmilik** letter to the bank.
+Fill in the hirer, LOU and vehicle details, then export an A4 PDF or send it straight to WhatsApp.
 
-- Dealer: PANGLIMA CITY MOTOR SDN. BHD.
-- Tap any text on the letter to edit it (saved automatically on the device only).
-- **Print / Save PDF** – A4, one page.
-- **Share to WhatsApp** – on phones shares the letter as a PDF file through the share sheet; on desktop downloads the PDF and opens WhatsApp.
+- Saved list of letters, with Copy and Delete (data stays on the device).
+- Date pickers, bank and model pick-lists, NIRC and chassis/engine auto-format.
+- **PDF** – A4, one page, laid out like the original letter.
+- **WhatsApp** – on phones shares the PDF file through the share sheet; on desktop downloads the PDF and opens WhatsApp.
+- Dealer details (PANGLIMA CITY MOTOR SDN. BHD., address, fax) are prefilled and editable under "4. From (Dealer)".
 - Font: SF Pro on Apple devices, Inter elsewhere.
 
-Hirer-specific fields (LOU, hirer, NRIC, chassis, engine) are left blank on purpose so no customer data is published.
-
-Static site (`index.html` only), hosted with GitHub Pages.
+Grey text in the fields is an example only. No customer data is stored in this repo.
