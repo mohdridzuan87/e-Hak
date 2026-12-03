@@ -1,5 +1,5 @@
 /* Offline cache for e-Hak. Bump VERSION when files change. */
-var VERSION = "ehak-v9";
+var VERSION = "ehak-v10";
 var FILES = ["./", "index.html", "style.css", "app.js", "models.js", "vendor/jspdf.umd.min.js", "vendor/inter-pdf.js", "vendor/signature-pdf.js", "vendor/inter-var-latin.woff2",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 

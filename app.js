@@ -239,7 +239,7 @@
     }
     var SIG = false;
     if (window.SIGNATURE_PDF) {
-      try { doc.addFileToVFS("MrsSaintDelafield.ttf", window.SIGNATURE_PDF); doc.addFont("MrsSaintDelafield.ttf", "Signature", "normal"); SIG = true; } catch (e) { SIG = false; }
+      try { doc.addFileToVFS("MoonDance.ttf", window.SIGNATURE_PDF); doc.addFont("MoonDance.ttf", "Signature", "normal"); SIG = true; } catch (e) { SIG = false; }
     }
     var u = 210 / 1240;                               /* 1u = 1px of the original 1240px wide letter */
     var BODY = 9, INK = 20;
