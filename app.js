@@ -54,15 +54,15 @@
       { key: "bank", label: "To (Bank)", ph: "Type or tap ▾ to pick a bank", combo: "bank", caps: true },
       { key: "bankaddr", label: "Bank address (one line per row, max 5)", ph: "Level 3, Menara Contoh,\nJalan Sultan Ismail,\n50250 Kuala Lumpur.", textarea: true }] },
     { title: "2. Hirer & LOU", open: true, fields: [
-      { key: "hirer", label: "Name of Hirer", ph: "AHMAD BIN ALI", caps: true },
-      { key: "nirc", label: "NIRC / Passport / Company / BR No.", ph: "910806-07-5371", nirc: true },
-      { key: "lou", label: "LOU Reference No.", ph: "BRM/72(137137)/V106/NW/25/2914080", caps: true },
-      { key: "loud", label: "Date of LOU", type: "date" }] },
+      { key: "hirer", label: "Name of Hirer", ph: "Wan Jasni", caps: true, req: true },
+      { key: "nirc", label: "NIRC / Passport / Company / BR No.", ph: "910806-07-5371", nirc: true, req: true },
+      { key: "lou", label: "LOU Reference No.", ph: "BRM/72(137137)/V106/NW/25/2914080", caps: true, req: true },
+      { key: "loud", label: "Date of LOU", type: "date", req: true }] },
     { title: "3. Vehicle", open: true, fields: [
-      { key: "model", label: "Vehicle Make / Model", ph: "Type or tap ▾ to pick a model", combo: "model" },
-      { key: "year", label: "Year Make", ph: String(new Date().getFullYear()), mode: "numeric", max: 4 },
-      { key: "chassis", label: "Chassis No.", ph: "PM7LRNC1WSCP05102", caps: true, nospace: true },
-      { key: "engine", label: "Engine No.", ph: "4A91KCR9902", caps: true, nospace: true },
+      { key: "model", label: "Vehicle Make / Model", ph: "Type or tap ▾ to pick a model", combo: "model", req: true },
+      { key: "year", label: "Year Make", ph: String(new Date().getFullYear()), mode: "numeric", max: 4, req: true },
+      { key: "chassis", label: "Chassis No.", ph: "PM7LRNC1WSCP05102", caps: true, nospace: true, req: true },
+      { key: "engine", label: "Engine No.", ph: "4A91KCR9902", caps: true, nospace: true, req: true },
       { key: "reg", label: "Registration No.", ph: "Leave empty until JPJ registers it", caps: true },
       { key: "claim", label: "Bank Ownership Claim No.", ph: "Leave empty if not yet received", caps: true }] },
     { title: "4. From (Dealer)", open: false, fields: [
@@ -125,10 +125,16 @@
     }
     return el("label", { class: "f" }, [el("span", { text: f.label }), input]);
   }
+  /* required fields get a red * after the label */
+  function reqFieldEl(f) {
+    var n = fieldEl(f);
+    if (f.req) { var sp = n.querySelector("span"); if (sp) sp.appendChild(el("b", { class: "req", text: " *", "aria-hidden": "true" })); }
+    return n;
+  }
   function buildForm() {
     var form = $("form"); form.innerHTML = "";
     SECTIONS.forEach(function (s) {
-      var d = el("details", { class: "sec" }, [el("summary", { text: s.title }), el("div", { class: "sec-body" }, s.fields.map(fieldEl))]);
+      var d = el("details", { class: "sec" }, [el("summary", { text: s.title }), el("div", { class: "sec-body" }, s.fields.map(reqFieldEl))]);
       if (s.open) d.open = true;
       form.appendChild(d);
     });
@@ -167,6 +173,26 @@
     if (k === "year") nv = nv.replace(/\D/g, "").slice(0, 4);
     if (nv !== t.value) { t.value = nv; try { if (t.type === "text") t.setSelectionRange(nv.length, nv.length); } catch (x) { /* ignore */ } }
     current.data[k] = t.value; refreshBar(); scheduleSave(); syncCombos();
+    var lb = t.closest && t.closest("label.f"); if (lb && lb.classList.contains("missing") && t.value.trim()) lb.classList.remove("missing");
+  }
+  /* PDF / WhatsApp only when every required field is filled; otherwise mark the empty ones and jump to the first */
+  function checkRequired() {
+    var empty = [];
+    SECTIONS.forEach(function (s) {
+      s.fields.forEach(function (f) {
+        if (!f.req) return;
+        var i = document.querySelector('#form [data-k="' + f.key + '"]'), lb = i && i.closest("label.f");
+        var miss = !((current.data[f.key] || "").toString().trim());
+        if (lb) lb.classList.toggle("missing", miss);
+        if (miss) empty.push({ f: f, i: i, lb: lb });
+      });
+    });
+    if (!empty.length) return true;
+    var first = empty[0], det = first.lb && first.lb.closest("details"); if (det) det.open = true;
+    if (first.lb) first.lb.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (first.i) { try { first.i.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    toast("Please fill in: " + empty.map(function (x) { return x.f.label.replace(/ \(.*$/, ""); }).join(", "));
+    return false;
   }
   function refreshBar() {
     if (!current) return;
@@ -327,6 +353,7 @@
       "Chassis: " + (d.chassis || "-"), "Engine: " + (d.engine || "-"), "", d.co || ""].join("\n");
   }
   function openSheet() {
+    if (!checkRequired()) return;
     var r; try { r = makeFile(); } catch (e) { toast("Could not create PDF: " + e.message); return; }
     var url = URL.createObjectURL(r.blob), body = $("sheetBody"); body.innerHTML = "";
     body.appendChild(el("div", { class: "fname", text: r.name + "  (" + Math.round(r.blob.size / 1024) + " KB, A4 1 page)" }));
@@ -341,6 +368,7 @@
   /* WhatsApp: phones share the PDF file straight to WhatsApp; desktop downloads it and opens WhatsApp */
   function shareWhatsApp() {
     var btn = $("waBtn"), r;
+    if (!checkRequired()) return;
     try { r = makeFile(); } catch (e) { toast("Could not create PDF: " + e.message); return; }
     if (r.file && navigator.canShare && navigator.canShare({ files: [r.file] })) {
       btn.disabled = true;
