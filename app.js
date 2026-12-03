@@ -55,7 +55,8 @@
     { title: "4. From (Dealer)", open: false, fields: [
       { key: "co", label: "Company", caps: true },
       { key: "addr", label: "Address (one line per row, max 6)", textarea: true },
-      { key: "fax", label: "Fax", ph: "03-3122 0582" }] }
+      { key: "fax", label: "Fax", ph: "03-3122 0582" },
+      { key: "logo", label: "Letterhead logo", choices: [["toyota", "Toyota emblem"], ["none", "No logo"]] }] }
   ];
 
   function el(tag, attrs, kids) {
@@ -84,6 +85,10 @@
   }
   function fieldEl(f) {
     if (f.combo) return comboEl(f);
+    if (f.choices) {
+      return el("label", { class: "f" }, [el("span", { text: f.label }),
+        el("select", { "data-k": f.key }, f.choices.map(function (c) { return el("option", { value: c[0], text: c[1] }); }))]);
+    }
     var input;
     if (f.textarea) input = el("textarea", { "data-k": f.key, rows: "5", placeholder: f.ph || "" });
     else {
@@ -115,6 +120,7 @@
   function fillForm(data) {
     document.querySelectorAll("#form [data-k]").forEach(function (i) {
       var v = data[i.getAttribute("data-k")]; i.value = v === undefined || v === null ? "" : v;
+      if (i.tagName === "SELECT" && !i.value) i.selectedIndex = 0;   /* old letters: default to the first choice */
     });
     syncCombos(); refreshBar();
   }
@@ -193,7 +199,7 @@
     var last = forms[0] && forms[0].data;
     var o = { id: uid(), updated: Date.now(), data: {
       date: todayISO(), bank: (last && last.bank) || "BANK RAKYAT", year: String(new Date().getFullYear()),
-      co: (last && last.co) || DEALER.co, addr: (last && last.addr) || DEALER.addr, fax: (last && last.fax) || DEALER.fax } };
+      logo: (last && last.logo) || "toyota", co: (last && last.co) || DEALER.co, addr: (last && last.addr) || DEALER.addr, fax: (last && last.fax) || DEALER.fax } };
     forms.unshift(o); saveAll(forms); openForm(o.id);
   }
 
@@ -219,6 +225,9 @@
       return doc.getTextWidth(s);
     }
     var L = 107, VX = 294, LH = 26.7;
+
+    var LG = window.TOYOTA_LOGO;                       /* letterhead logo, top left above the date */
+    if (LG && d.logo !== "none") doc.addImage(LG.src, "PNG", L * u, 24 * u, 110 * u, 110 * u * LG.h / LG.w, undefined, "FAST");
 
     txt("Date", L, 118); txt(":", 243, 118); txt(fmtDate(d.date), VX, 118);
     txt("To", L, 172); txt(":", 243, 172); txt(String(d.bank || ""), VX + 3, 172, { bold: true, maxW: 700 });
