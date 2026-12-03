@@ -281,7 +281,7 @@
     }
     var L = 107, VX = 294, LH = 26.7;
 
-    txt("Date", L, 118); txt(":", 243, 118); txt(fmtDate(d.date), VX, 118);
+    txt("Date", L, 118); txt(":", 243, 118); txt(fmtLongDate(d.date), VX, 118);
     txt("To", L, 172); txt(":", 243, 172); txt(String(d.bank || ""), VX + 3, 172, { bold: true, maxW: 700 });
     String(d.bankaddr || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 5)
       .forEach(function (s, i) { txt(s, VX + 3, 172 + LH * (i + 1), { maxW: 700 }); });
