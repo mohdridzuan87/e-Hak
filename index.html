@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-Hak – Application Form for JPJ e-Hakmilik</title>
+<meta name="theme-color" content="#1f2937">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%231f2937'/%3E%3Ctext x='50' y='66' font-size='52' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3Ee-H%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* 1u = 1 pixel of the original 1240px-wide letter, scaled to A4 (210mm) */
+  :root { --u: calc(210mm / 1240); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #e5e7eb;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  /* ---------- toolbar (screen only) ---------- */
+  .toolbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
+    padding: 10px 12px; background: #1f2937; color: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  .toolbar .brand { font-weight: 700; font-size: 18px; margin-right: 8px; letter-spacing: .3px; }
+  .toolbar .brand span { color: #34d399; }
+  .btn {
+    appearance: none; border: 0; cursor: pointer; border-radius: 8px;
+    padding: 9px 14px; font-size: 14px; font-weight: 600; color: #fff; background: #374151;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { filter: brightness(1.15); }
+  .btn.wa { background: #25d366; color: #063d1c; }
+  .btn.pr { background: #2563eb; }
+  .btn[disabled] { opacity: .6; cursor: wait; }
+  .hint { width: 100%; text-align: center; font-size: 12px; color: #9ca3af; }
+
+  /* ---------- paper ---------- */
+  .stage { padding: 18px 0 40px; display: flex; justify-content: center; }
+  .scaler { transform-origin: top center; }
+  .page {
+    width: 210mm; height: 297mm; background: #fff; color: #111;
+    position: relative; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,.18);
+    font-family: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-size: calc(var(--u) * 18);
+    letter-spacing: -0.02em;
+    line-height: calc(var(--u) * 26.7);
+    padding: calc(var(--u) * 104.65) 0 0 calc(var(--u) * 107);
+  }
+  .row { display: flex; }
+  .row .lbl { width: calc(var(--u) * 187); flex: none; }   /* value column starts at x=294 */
+  .row .lbl::after { content: ":"; position: absolute; left: calc(var(--u) * 136); top: 0; }
+  .row .lbl { position: relative; }
+  .row .val { flex: 1; }
+  b, .b { font-weight: 600; }
+  .gap { height: calc(var(--u) * 27.3); }
+
+  .title { font-weight: 600; text-decoration: underline; }
+
+  /* ---------- table ---------- */
+  table.lou {
+    position: absolute; left: calc(var(--u) * 103); top: calc(var(--u) * 752);
+    width: calc(var(--u) * 999); border-collapse: collapse; table-layout: fixed;
+    line-height: 1.1;
+  }
+  table.lou td {
+    border: calc(var(--u) * 2) solid #111; padding: 0 0 0 calc(var(--u) * 4);
+    vertical-align: middle; font-size: calc(var(--u) * 17.5);
+  }
+  table.lou td.k { width: calc(var(--u) * 459); }
+  table.lou td.v { text-align: center; padding: 0; font-size: calc(var(--u) * 16.5); }
+  table.lou td.v.big { font-weight: 600; font-size: calc(var(--u) * 18); }
+  table.lou td.model { padding: 0; }
+  table.lou .m1 { height: calc(var(--u) * 43); background: #e6e6e6; line-height: calc(var(--u) * 43); font-size: calc(var(--u) * 18); }
+  table.lou .m2 { height: calc(var(--u) * 29); line-height: calc(var(--u) * 29); font-size: calc(var(--u) * 17); }
+
+  .below { position: absolute; left: calc(var(--u) * 107); }
+
+  /* ---------- editable fields ---------- */
+  [contenteditable] { outline: none; }
+  [contenteditable]:empty::before { content: "\00a0"; }
+  [data-ph]:empty::before { content: attr(data-ph); color: #b0b4ba; font-weight: 400; font-style: italic; }
+  .page [contenteditable]:hover { background: rgba(250, 204, 21, .22); cursor: text; }
+  .page [contenteditable]:focus { background: rgba(250, 204, 21, .35); box-shadow: 0 0 0 1px #eab308; }
+  .m1 [contenteditable]:hover { background: rgba(250, 204, 21, .35); }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: #111827; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: .25s; z-index: 20; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- print ---------- */
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .toolbar, .toast { display: none !important; }
+    .stage { padding: 0; display: block; }
+    .scaler { transform: none !important; height: auto !important; width: auto !important; }
+    .page { box-shadow: none; margin: 0; }
+    .page [contenteditable]:hover, .page [contenteditable]:focus { background: none; box-shadow: none; }
+    [data-ph]:empty::before { content: "\00a0"; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="brand">e-<span>Hak</span></div>
+  <button class="btn pr" id="btnPrint" type="button">🖨️ Print / Save PDF</button>
+  <button class="btn wa" id="btnWa" type="button">💬 Share to WhatsApp</button>
+  <button class="btn" id="btnReset" type="button">↺ Reset</button>
+  <div class="hint">Tap any text on the letter to edit it – changes are saved on this device automatically.</div>
+</div>
+
+<div class="stage">
+  <div class="scaler" id="scaler">
+    <div class="page" id="page">
+
+      <div class="row"><div class="lbl">Date</div><div class="val"><span contenteditable data-k="date">21-Jan-25</span></div></div>
+      <div class="gap"></div>
+      <div class="row"><div class="lbl">To</div><div class="val"><b contenteditable data-k="to">&nbsp;BANK RAKYAT</b></div></div>
+
+      <div style="height: calc(var(--u) * 134.3)"></div>
+
+      <div class="row">
+        <div class="lbl">From</div>
+        <div class="val">
+          <div><b contenteditable data-k="co">PANGLIMA CITY MOTOR SDN. BHD.</b></div>
+          <div contenteditable data-k="a1">Lot 7159, 8, Jln Klang Banting,</div>
+          <div contenteditable data-k="a2">Taman Perwira,</div>
+          <div contenteditable data-k="a3">42500 Telok Panglima Garang,</div>
+          <div contenteditable data-k="a4">Selangor.</div>
+          <div contenteditable data-k="fax">Fax : 03-3122 0582</div>
+        </div>
+      </div>
+
+      <div style="height: calc(var(--u) * 29.8)"></div>
+      <div>Dear Sir,</div>
+      <div style="height: calc(var(--u) * 26.3)"></div>
+      <div class="title">APPLICATION FORM FOR JPJ e-HAKMILIK</div>
+      <div style="height: calc(var(--u) * 27.3)"></div>
+      <div>Kindly be informed that the following vehicle is ready for registration at<br>
+        JPJ and you may proceed to lodge your ownership claim through<br>
+        e-Hakmilik system.<br>
+        Details are as follow:-</div>
+
+      <table class="lou">
+        <tr style="height: calc(var(--u) * 54)"><td class="k">LOU Reference No.</td><td class="v"><span contenteditable data-k="lou" data-ph="LOU reference no."></span></td></tr>
+        <tr style="height: calc(var(--u) * 41)"><td class="k">Date of LOU</td><td class="v"><span contenteditable data-k="loud" data-ph="Date of LOU"></span></td></tr>
+        <tr style="height: calc(var(--u) * 53)"><td class="k">Name of Hirer</td><td class="v"><span contenteditable data-k="hirer" data-ph="Name of hirer"></span></td></tr>
+        <tr style="height: calc(var(--u) * 55)"><td class="k">NIRC/Passport/Company/BR No.</td><td class="v"><span contenteditable data-k="nirc" data-ph="NRIC / Passport / BR no."></span></td></tr>
+        <tr style="height: calc(var(--u) * 72)"><td class="k">Vehicle Make/Model</td>
+          <td class="v model"><div class="m1"><span contenteditable data-k="model">XPANDER</span></div><div class="m2">YEAR MAKE <span contenteditable data-k="year">2025</span></div></td></tr>
+        <tr style="height: calc(var(--u) * 54)"><td class="k">Chassis No.</td><td class="v big"><span contenteditable data-k="chassis" data-ph="Chassis no."></span></td></tr>
+        <tr style="height: calc(var(--u) * 55)"><td class="k">Engine No.</td><td class="v big"><span contenteditable data-k="engine" data-ph="Engine no."></span></td></tr>
+        <tr style="height: calc(var(--u) * 54)"><td class="k">Registration No.</td><td class="v"><span contenteditable data-k="reg" data-ph="Registration no."></span></td></tr>
+        <tr style="height: calc(var(--u) * 54)"><td class="k">Bank Ownership Claim No.</td><td class="v"><span contenteditable data-k="claim" data-ph="Bank ownership claim no."></span></td></tr>
+      </table>
+
+      <div class="below" style="top: calc(var(--u) * 1269.65)">Thank you.</div>
+      <div class="below" style="top: calc(var(--u) * 1323.65)">Confirmed by : -</div>
+      <div class="below" style="top: calc(var(--u) * 1430.65)"><b contenteditable data-k="sign">PANGLIMA CITY MOTOR SDN. BHD.</b><br>Dealer's stamp &amp; Signature</div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var STORE = "e-hak:v1";
+  var fields = Array.prototype.slice.call(document.querySelectorAll("[data-k]"));
+  var defaults = {};
+  fields.forEach(function (el) { defaults[el.dataset.k] = el.innerHTML; });
+
+  /* ----- load / save ----- */
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE) || "{}");
+    fields.forEach(function (el) { if (saved[el.dataset.k] !== undefined) el.textContent = saved[el.dataset.k]; });
+  } catch (e) {}
+
+  function save() {
+    var o = {};
+    fields.forEach(function (el) { o[el.dataset.k] = el.textContent; });
+    try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {}
+  }
+  fields.forEach(function (el) {
+    el.addEventListener("input", save);
+    el.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
+    el.addEventListener("paste", function (e) {           // plain text only
+      e.preventDefault();
+      var t = (e.clipboardData || window.clipboardData).getData("text").replace(/\s+/g, " ");
+      document.execCommand("insertText", false, t);
+    });
+  });
+
+  /* ----- fit paper to screen ----- */
+  var page = document.getElementById("page"), scaler = document.getElementById("scaler");
+  function fit() {
+    scaler.style.transform = ""; scaler.style.width = ""; scaler.style.height = "";
+    var w = page.offsetWidth, h = page.offsetHeight;
+    var s = Math.min(1, (window.innerWidth - 16) / w);
+    scaler.style.transform = "scale(" + s + ")";
+    scaler.style.width = w + "px";
+    scaler.style.height = h * s + "px";
+    scaler.style.marginBottom = "0";
+  }
+  window.addEventListener("resize", fit); window.addEventListener("load", fit); fit();
+  window.addEventListener("beforeprint", function () { scaler.style.transform = "none"; scaler.style.height = "auto"; });
+  window.addEventListener("afterprint", fit);
+
+  /* ----- toast ----- */
+  var tt;
+  function toast(msg) {
+    var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("show"); }, 3500);
+  }
+
+  /* ----- buttons ----- */
+  document.getElementById("btnPrint").onclick = function () { window.print(); };
+  document.getElementById("btnReset").onclick = function () {
+    if (!confirm("Reset the form to the original prefilled values?")) return;
+    fields.forEach(function (el) { el.innerHTML = defaults[el.dataset.k]; });
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    toast("Form reset");
+  };
+
+  function v(k) { return (document.querySelector('[data-k="' + k + '"]').textContent || "").trim(); }
+  function summary() {
+    var L = [];
+    L.push("*APPLICATION FORM FOR JPJ e-HAKMILIK*");
+    L.push("Date: " + v("date"));
+    L.push("To: " + v("to"));
+    L.push("From: " + v("co"));
+    L.push("");
+    L.push("Vehicle ready for registration at JPJ – you may proceed to lodge your ownership claim through e-Hakmilik.");
+    L.push("");
+    L.push("LOU Ref No.: " + v("lou"));
+    L.push("Date of LOU: " + v("loud"));
+    L.push("Name of Hirer: " + v("hirer"));
+    L.push("NIRC/Passport/Company/BR No.: " + v("nirc"));
+    L.push("Vehicle: " + v("model") + " (Year Make " + v("year") + ")");
+    L.push("Chassis No.: " + v("chassis"));
+    L.push("Engine No.: " + v("engine"));
+    if (v("reg")) L.push("Registration No.: " + v("reg"));
+    if (v("claim")) L.push("Bank Ownership Claim No.: " + v("claim"));
+    L.push("");
+    L.push(v("sign"));
+    return L.join("\n");
+  }
+
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+
+  document.getElementById("btnWa").onclick = async function () {
+    var btn = this, text = summary();
+    function openWa() { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); }
+
+    // Best case (phones): share the letter as an image so it appears in WhatsApp's share sheet.
+    if (navigator.canShare && navigator.share) {
+      btn.disabled = true; var old = btn.innerHTML; btn.innerHTML = "⏳ Preparing…";
+      try {
+        if (!window.html2canvas) await loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
+        scaler.style.transform = "none";
+        var canvas = await window.html2canvas(page, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+        fit();
+        var blob = await new Promise(function (r) { canvas.toBlob(r, "image/png"); });
+        var file = new File([blob], "e-Hakmilik-" + v("chassis") + ".png", { type: "image/png" });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], text: text });
+          btn.disabled = false; btn.innerHTML = old; return;
+        }
+      } catch (e) {
+        fit();
+        if (e && e.name === "AbortError") { btn.disabled = false; btn.innerHTML = old; return; }
+      }
+      btn.disabled = false; btn.innerHTML = old;
+    }
+    // Fallback (desktop): open WhatsApp with the details as text.
+    openWa();
+    toast("Opening WhatsApp with the details. Use Print / Save PDF to attach the letter itself.");
+  };
+})();
+</script>
+</body>
+</html>
