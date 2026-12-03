@@ -125,11 +125,8 @@ details.sec[open] > summary { border-bottom: 1px solid var(--line); }
 .f .fixed { color: var(--muted); font-weight: 400; }
 .editbar .due b { font-size: 17px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
 .editbar .btns { display: flex; gap: 8px; }
-.wa { background: #25d366; color: #063d1c; }
-.wa:active { background: #1ebe5a; }
-/* Send to WhatsApp: icon + small text so it fits next to the PDF button on a phone */
-.wa { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; padding: 12px 14px; white-space: nowrap; }
-.wa .wa-ic { width: 20px; height: 20px; flex: none; }
+/* single export button in the bottom bar */
+.pdfmain { font-size: 15px; padding: 12px 18px; white-space: nowrap; }
 .primary[disabled] { opacity: .6; }
 .order .amt { font-size: 14px; }
 .order .amt.ok { color: #1a7f37; }

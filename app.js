@@ -357,19 +357,19 @@
     var r; try { r = makeFile(); } catch (e) { toast("Could not create PDF: " + e.message); return; }
     var url = URL.createObjectURL(r.blob), body = $("sheetBody"); body.innerHTML = "";
     body.appendChild(el("div", { class: "fname", text: r.name + "  (" + Math.round(r.blob.size / 1024) + " KB, A4 1 page)" }));
-    body.appendChild(el("a", { class: "primary act", href: url, download: r.name, text: "Download PDF" }));
-    body.appendChild(el("a", { class: "primary act sec2", href: url, target: "_blank", rel: "noopener", text: "Open / Print" }));
+    body.appendChild(el("a", { class: "primary act", href: url, download: r.name, text: "1. Download PDF" }));
+    var sh = el("button", { class: "primary act", type: "button", text: "2. Share (WhatsApp, Email, Drive)" });
+    sh.addEventListener("click", function () { shareFile(r, sh); });
+    body.appendChild(sh);
+    body.appendChild(el("a", { class: "primary act sec2", href: url, target: "_blank", rel: "noopener", text: "3. Open / Print" }));
     $("sheet").hidden = false; $("sheet").dataset.url = url;
   }
   function closeSheet() {
     $("sheet").hidden = true; var u = $("sheet").dataset.url;
     if (u) setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
   }
-  /* WhatsApp: phones share the PDF file straight to WhatsApp; desktop downloads it and opens WhatsApp */
-  function shareWhatsApp() {
-    var btn = $("waBtn"), r;
-    if (!checkRequired()) return;
-    try { r = makeFile(); } catch (e) { toast("Could not create PDF: " + e.message); return; }
+  /* Share: phones open the system share sheet with the PDF (WhatsApp, Email, Drive...); desktop downloads it and opens WhatsApp */
+  function shareFile(r, btn) {
     if (r.file && navigator.canShare && navigator.canShare({ files: [r.file] })) {
       btn.disabled = true;
       navigator.share({ files: [r.file], title: r.name, text: summary(current.data) })
@@ -390,7 +390,6 @@
   $("newBtn").addEventListener("click", newForm);
   $("backBtn").addEventListener("click", function () { if (location.hash === "#edit") history.back(); else showList(); });
   $("pdfBtn").addEventListener("click", openSheet);
-  $("waBtn").addEventListener("click", shareWhatsApp);
   $("sheetClose").addEventListener("click", closeSheet);
   $("sheet").addEventListener("click", function (e) { if (e.target.id === "sheet") closeSheet(); });
   window.addEventListener("hashchange", function () { if (location.hash !== "#edit" && current) showList(); });
